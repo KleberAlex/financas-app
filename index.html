@@ -49,13 +49,17 @@ input,select,textarea{min-height:2.75rem;width:100%;background:var(--inset);bord
 input::placeholder,textarea::placeholder{color:#7d828d}
 input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.85)}
 label{display:block;font-size:.875rem;font-weight:600;margin-bottom:.35rem}
-.wrap{max-width:72rem;margin:0 auto;padding:1rem .75rem 3rem}
-@media(min-width:640px){.wrap{padding:1.25rem 1.25rem 3.5rem}}
-.tabs{position:sticky;top:.5rem;z-index:20;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.25rem;
+/* Respeita a área segura do topo (Ilha Dinâmica / notch no iPhone em tela
+   cheia) e desce um pouco a barra fixa para ela não ficar escondida atrás. */
+.wrap{max-width:72rem;margin:0 auto;padding:calc(1.25rem + env(safe-area-inset-top,0px)) .75rem 3rem}
+@media(min-width:640px){.wrap{padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.25rem 3.5rem}}
+.tabs{position:sticky;top:calc(.75rem + env(safe-area-inset-top,0px));z-index:20;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.25rem;
   border:1px solid var(--border);background:rgba(17,17,20,.92);backdrop-filter:blur(10px);
   border-radius:999px;padding:.25rem;margin-bottom:1rem;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .tabs button{border:0;background:transparent;color:var(--dim);border-radius:999px;padding:.65rem .25rem;font-weight:700;font-size:1rem}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 16px rgba(46,124,214,.45)}
+/* Ao rolar até um título, para abaixo da barra fixa (e da Ilha Dinâmica). */
+h1,h2{scroll-margin-top:calc(5.5rem + env(safe-area-inset-top,0px))}
 .session-note{display:flex;gap:.6rem;align-items:flex-start;border:1px solid var(--border);background:var(--surface);
   border-radius:var(--radius);padding:.8rem 1rem;font-size:.9rem;color:var(--dim);margin-bottom:1rem}
 .session-note strong{color:var(--accent-text)}
