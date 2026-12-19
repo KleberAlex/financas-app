@@ -53,17 +53,29 @@ label{display:block;font-size:.875rem;font-weight:600;margin-bottom:.35rem}
    cheia) e desce um pouco a barra fixa para ela não ficar escondida atrás. */
 .wrap{max-width:72rem;margin:0 auto;padding:calc(1.25rem + env(safe-area-inset-top,0px)) .75rem 3rem}
 @media(min-width:640px){.wrap{padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.25rem 3.5rem}}
-.tabs{position:sticky;top:calc(.75rem + env(safe-area-inset-top,0px));z-index:20;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.25rem;
+.topbar{position:sticky;top:calc(.75rem + env(safe-area-inset-top,0px));z-index:30;display:flex;gap:.5rem;align-items:stretch;margin-bottom:1rem}
+.tabs{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.25rem;
   border:1px solid var(--border);background:rgba(17,17,20,.92);backdrop-filter:blur(10px);
-  border-radius:999px;padding:.25rem;margin-bottom:1rem;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.tabs button{border:0;background:transparent;color:var(--dim);border-radius:999px;padding:.65rem .25rem;font-weight:700;font-size:1rem}
+  border-radius:999px;padding:.25rem;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tabs button{border:0;background:transparent;color:var(--dim);border-radius:999px;padding:.65rem .25rem;font-weight:700;font-size:1rem;min-width:0}
 .tabs button[aria-selected="true"]{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 16px rgba(46,124,214,.45)}
+@media(max-width:480px){.tabs button{font-size:.92rem;padding:.65rem .1rem}}
+/* Engrenagem de configurações ao lado das abas: abre o submenu onde ficam
+   as opções de notificação (ativar/desativar), fora da tela principal. */
+.settings-wrap{position:relative;flex:none;display:flex}
+.gear-btn{width:3.3rem;border:1px solid var(--border);background:rgba(17,17,20,.92);backdrop-filter:blur(10px);
+  border-radius:999px;color:var(--dim);display:flex;align-items:center;justify-content:center;padding:0;
+  box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.gear-btn svg{width:1.4rem;height:1.4rem;transition:transform .25s ease}
+.gear-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.gear-btn[aria-expanded="true"]{color:var(--accent-text);border-color:var(--accent);background:var(--tint)}
+.gear-btn[aria-expanded="true"] svg{transform:rotate(45deg)}
+.settings-menu{position:absolute;top:calc(100% + .5rem);right:0;z-index:40;width:min(22rem,calc(100vw - 1.5rem));
+  background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border-strong);
+  border-radius:var(--radius);padding:1rem;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:rise .2s ease-out both}
+.settings-menu h2{margin-bottom:.75rem}
 /* Ao rolar até um título, para abaixo da barra fixa (e da Ilha Dinâmica). */
 h1,h2{scroll-margin-top:calc(5.5rem + env(safe-area-inset-top,0px))}
-.session-note{display:flex;gap:.6rem;align-items:flex-start;border:1px solid var(--border);background:var(--surface);
-  border-radius:var(--radius);padding:.8rem 1rem;font-size:.9rem;color:var(--dim);margin-bottom:1rem}
-.session-note strong{color:var(--accent-text)}
-.session-note .dot{flex:none;width:.65rem;height:.65rem;border-radius:50%;background:var(--accent);margin-top:.35rem;box-shadow:0 0 0 5px var(--tint)}
 .panel{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1rem}
 @media(min-width:640px){.panel{padding:1.25rem}}
 h1{font-size:1.35rem;margin:0}
@@ -166,7 +178,7 @@ h3{margin:0}
 .modal .row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rise{animation:rise .35s ease-out both}
-@media(prefers-reduced-motion:reduce){.rise,.modal.notify-pop{animation:none}button{transition:none}button:active{transform:none}html{scroll-behavior:auto}.bar-fill,.progress>div{transition:none}}
+@media(prefers-reduced-motion:reduce){.rise,.modal.notify-pop,.settings-menu{animation:none}.gear-btn svg{transition:none}button{transition:none}button:active{transform:none}html{scroll-behavior:auto}.bar-fill,.progress>div{transition:none}}
 .due-alert{border:1px solid var(--accent);background:var(--tint);color:var(--tint-text);
   border-radius:var(--radius);padding:1rem;margin-bottom:1rem}
 .due-alert h2{color:#fff}
@@ -183,7 +195,8 @@ h3{margin:0}
   border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent-text)}
 .notify-head .bell svg{width:1.35rem;height:1.35rem}
 .notify-status{font-weight:700;color:var(--accent-text)}
-.notify-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.notify-actions{display:grid;gap:.6rem;margin-top:1rem}
+.notify-actions button{width:100%}
 .notify-actions button:disabled{opacity:.45;cursor:not-allowed}
 /* PopUp de ativação das notificações: aparece ao abrir o aplicativo até a
    pessoa aceitar ou negar; negando, nunca mais aparece neste aparelho. */
@@ -206,18 +219,39 @@ footer{color:var(--dim);font-size:.85rem;text-align:center;margin-top:1.5rem;lin
 </head>
 <body>
 <main class="wrap">
-  <nav class="tabs" role="tablist" aria-label="Áreas do aplicativo">
-    <button type="button" role="tab" id="tab-financas" aria-selected="true">Finanças</button>
-    <button type="button" role="tab" id="tab-cofrinho" aria-selected="false">Cofrinho</button>
-    <button type="button" role="tab" id="tab-dividas" aria-selected="false">Dívidas</button>
-  </nav>
-
-  <div class="session-note"><span class="dot" aria-hidden="true"></span>
-    <span id="storage-note"><strong>Salvo neste aparelho:</strong> seus lançamentos, metas e dívidas ficam
-    guardados aqui e continuam entre visitas. Para usar como app no iPhone, adicione à Tela de Início
-    <strong>antes de lançar</strong> e use sempre pelo atalho — no iPhone, os dados do Safari e os do
-    atalho ficam separados. Use <strong>Exportar JSON</strong> de vez em quando como backup.</span>
+  <div class="topbar">
+    <nav class="tabs" role="tablist" aria-label="Áreas do aplicativo">
+      <button type="button" role="tab" id="tab-financas" aria-selected="true">Finanças</button>
+      <button type="button" role="tab" id="tab-cofrinho" aria-selected="false">Cofrinho</button>
+      <button type="button" role="tab" id="tab-dividas" aria-selected="false">Dívidas</button>
+    </nav>
+    <div class="settings-wrap" id="settings-wrap">
+      <button type="button" class="gear-btn" id="settings-toggle" aria-haspopup="dialog"
+        aria-expanded="false" aria-controls="settings-menu" aria-label="Configurações" title="Configurações">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <section class="settings-menu" id="settings-menu" role="dialog" aria-labelledby="settings-title" hidden>
+        <h2 id="settings-title">Configurações</h2>
+        <div class="notify-head">
+          <span class="bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          <div>
+            <h3 id="notify-title">Notificações de vencimento</h3>
+            <p class="dim small" style="margin:.25rem 0 0">Avisa pelo próprio aplicativo quando uma conta a pagar
+            vence hoje ou está vencida — uma vez por dia para cada conta, sem repetir.</p>
+            <p class="small" style="margin:.5rem 0 0"><span class="notify-status" id="notify-status"></span>
+            <span class="dim" id="notify-summary"></span></p>
+            <p class="dim small" style="margin:.5rem 0 0">No iPhone, a notificação chega ao abrir o aplicativo
+            pelo atalho da Tela de Início (e enquanto ele estiver aberto).</p>
+          </div>
+        </div>
+        <div class="notify-actions">
+          <button type="button" class="btn-primary" id="notify-toggle">Ativar notificações</button>
+          <button type="button" class="btn" id="notify-test" hidden>Enviar notificação de teste</button>
+        </div>
+      </section>
+    </div>
   </div>
+
 
   <!-- ================= FINANÇAS ================= -->
   <section id="panel-financas" class="rise">
@@ -238,25 +272,6 @@ footer{color:var(--dim);font-size:.85rem;text-align:center;margin-top:1.5rem;lin
 
     <div class="due-alert" id="due-alert" role="alert" hidden></div>
 
-    <section class="panel" aria-labelledby="notify-title">
-      <div class="notify-head">
-        <span class="bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
-        <div>
-          <h2 id="notify-title">Notificações de vencimento</h2>
-          <p class="dim small" style="margin:.25rem 0 0">Avisa pelo próprio aplicativo quando uma conta a pagar
-          vence hoje ou está vencida — uma vez por dia para cada conta, sem repetir.</p>
-          <p class="small" style="margin:.5rem 0 0"><span class="notify-status" id="notify-status"></span>
-          <span class="dim" id="notify-summary"></span></p>
-          <p class="dim small" style="margin:.5rem 0 0">No iPhone, a notificação chega ao abrir o aplicativo
-          pelo atalho da Tela de Início (e enquanto ele estiver aberto): sem um servidor de push,
-          ele não consegue avisar com o aplicativo totalmente fechado.</p>
-        </div>
-      </div>
-      <div class="notify-actions">
-        <button type="button" class="btn-primary" id="notify-toggle">Ativar notificações</button>
-        <button type="button" class="btn" id="notify-test" hidden>Enviar notificação de teste</button>
-      </div>
-    </section>
 
     <section class="panel" aria-labelledby="form-title">
       <h2 id="form-title">Novo lançamento</h2>
@@ -510,28 +525,7 @@ function serializeData(pretty){
   return JSON.stringify({app:"organizador-de-financas",version:1,nextId:nextId,
     transactions:state.tx,goals:state.goals,debts:state.debts},null,pretty?2:0);
 }
-function updateStorageNote(){
-  var el=$("storage-note"); if(!el) return;
-  if(!storageAvailable){
-    el.innerHTML="<strong>Atenção:</strong> este navegador não permitiu salvar neste aparelho, "+
-      "então os dados podem sumir ao fechar. Use <strong>Exportar JSON</strong> como backup "+
-      "e abra pelo atalho da Tela de Início ou fora do modo privado.";
-    return;
-  }
-  var standalone=(window.navigator&&window.navigator.standalone===true)||
-    (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
-  if(standalone){
-    el.innerHTML="<strong>Salvo neste aparelho:</strong> seus lançamentos, metas e dívidas ficam "+
-      "guardados aqui e continuam quando você fechar e abrir o app. Use "+
-      "<strong>Exportar JSON</strong> de vez em quando como backup.";
-  }else{
-    el.innerHTML="<strong>Salvo neste aparelho:</strong> seus lançamentos, metas e dívidas ficam "+
-      "guardados aqui e continuam entre visitas neste navegador. Para usar como app no iPhone, "+
-      "adicione à Tela de Início <strong>antes de lançar</strong> e use sempre pelo atalho — "+
-      "no iPhone, os dados do Safari e os do atalho ficam separados. Use "+
-      "<strong>Exportar JSON</strong> de vez em quando como backup.";
-  }
-}
+function updateStorageNote(){ /* Sem aviso visual na tela; o salvamento local segue funcionando. */ }
 function loadData(){
   try{
     var raw=window.localStorage.getItem(STORAGE_KEY);
@@ -690,9 +684,9 @@ function renderNotifications(){
     summaryEl.textContent=due.length ?
       " Agora há "+due.length+" conta(s) vencendo hoje ou vencida(s)." :
       " Nenhuma conta vencendo hoje ou vencida no momento.";
-    toggleEl.textContent="Pausar avisos neste aparelho"; toggleEl.disabled=false; testEl.hidden=false;
+    toggleEl.textContent="Desativar notificações"; toggleEl.disabled=false; testEl.hidden=false;
   }else if(perm==="granted"){
-    statusEl.textContent="Pausadas neste aparelho.";
+    statusEl.textContent="Desativadas neste aparelho.";
     summaryEl.textContent=" Toque para voltar a receber os avisos de vencimento.";
     toggleEl.textContent="Ativar notificações"; toggleEl.disabled=false; testEl.hidden=true;
   }else{
@@ -759,10 +753,10 @@ function refreshTodayAndCheck(){
   }
   checkDueNotifications();
 }
-/* Ativação compartilhada pelo botão do painel e pelo PopUp.
+/* Ativação compartilhada pelo botão do submenu da engrenagem e pelo PopUp.
    O pedido de permissão precisa partir do toque da pessoa.
    Qualquer resposta encerra o PopUp neste aparelho: ele só pergunta
-   uma vez, e depois a ativação continua possível pelo painel. */
+   uma vez, e depois a ativação continua possível pelo submenu. */
 function enableNotifications(){
   if(!notificationsSupported()){
     toast("Este navegador não suporta notificações. No iPhone, use o atalho da Tela de Início.");
@@ -780,7 +774,7 @@ function enableNotifications(){
     if(result!=="granted"){
       saveNotifyPrefs();
       renderNotifications();
-      toast("Permissão não concedida — os avisos continuam desativados. Dá para ativar depois no painel de notificações.");
+      toast("Permissão não concedida — os avisos continuam desativados. Dá para ativar depois na engrenagem de configurações.");
       return false;
     }
     notifyPrefs.enabled=true;
@@ -809,12 +803,30 @@ function enableNotifications(){
     return false;
   });
 }
+/* Submenu da engrenagem: abre/fecha no toque, fecha ao tocar fora,
+   ao apertar Esc ou ao trocar de aba. */
+function setSettingsMenu(open){
+  $("settings-menu").hidden=!open;
+  $("settings-toggle").setAttribute("aria-expanded",open?"true":"false");
+}
+$("settings-toggle").addEventListener("click",function(){
+  setSettingsMenu($("settings-menu").hidden);
+});
+document.addEventListener("click",function(e){
+  if(!$("settings-menu").hidden && !$("settings-wrap").contains(e.target)) setSettingsMenu(false);
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape" && !$("settings-menu").hidden){
+    setSettingsMenu(false);
+    $("settings-toggle").focus();
+  }
+});
 $("notify-toggle").addEventListener("click",function(){
   if(notifyPrefs.enabled && notifyPermission()==="granted"){
     notifyPrefs.enabled=false;
     saveNotifyPrefs();
     renderNotifications();
-    toast("Avisos de vencimento pausados neste aparelho.");
+    toast("Notificações desativadas neste aparelho.");
     return;
   }
   enableNotifications();
@@ -822,7 +834,7 @@ $("notify-toggle").addEventListener("click",function(){
 /* PopUp ao abrir o aplicativo, enquanto a pessoa ainda não decidiu.
    Negar grava a escolha neste aparelho e o PopUp nunca mais aparece;
    aceitar pede a permissão do sistema na hora. Quem negar ainda pode
-   ativar depois pelo painel "Notificações de vencimento". */
+   ativar depois pelo submenu da engrenagem, no topo. */
 function maybeShowNotifyPopup(){
   if(notifyPrefs.promptDismissed || notifyPrefs.enabled) return;
   if(!notificationsSupported() || notifyPermission()!=="default") return;
@@ -888,6 +900,7 @@ function initNotifications(){
 /* ---------- Abas ---------- */
 ["financas","cofrinho","dividas"].forEach(function(t){
   $("tab-"+t).addEventListener("click",function(){
+    setSettingsMenu(false);
     state.tab=t;
     ["financas","cofrinho","dividas"].forEach(function(x){
       $("tab-"+x).setAttribute("aria-selected", x===t ? "true":"false");
