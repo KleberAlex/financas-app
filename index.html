@@ -167,6 +167,24 @@ h3{margin:0}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rise{animation:rise .35s ease-out both}
 @media(prefers-reduced-motion:reduce){.rise{animation:none}button{transition:none}button:active{transform:none}html{scroll-behavior:auto}.bar-fill,.progress>div{transition:none}}
+.due-alert{border:1px solid var(--accent);background:var(--tint);color:var(--tint-text);
+  border-radius:var(--radius);padding:1rem;margin-bottom:1rem}
+.due-alert h2{color:#fff}
+.due-alert ul{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.5rem}
+.due-alert li{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap;
+  background:rgba(0,0,0,.28);border:1px solid var(--border-strong);border-radius:12px;padding:.6rem .8rem}
+.due-alert .due-info{min-width:0}
+.due-alert .due-info b{overflow-wrap:anywhere}
+.due-alert .due-info span{display:block;font-size:.85rem;opacity:.85}
+.due-alert li button{border:0;background:var(--accent);color:var(--on-accent);border-radius:999px;
+  padding:.45rem 1rem;font-weight:700;flex:none}
+.notify-head{display:flex;gap:.8rem;align-items:flex-start}
+.notify-head .bell{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--tint);
+  border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent-text)}
+.notify-head .bell svg{width:1.35rem;height:1.35rem}
+.notify-status{font-weight:700;color:var(--accent-text)}
+.notify-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+.notify-actions button:disabled{opacity:.45;cursor:not-allowed}
 footer{color:var(--dim);font-size:.85rem;text-align:center;margin-top:1.5rem;line-height:1.6}
 </style>
 </head>
@@ -201,6 +219,28 @@ footer{color:var(--dim);font-size:.85rem;text-align:center;margin-top:1.5rem;lin
     </div>
 
     <div class="totals" id="totals"></div>
+
+    <div class="due-alert" id="due-alert" role="alert" hidden></div>
+
+    <section class="panel" aria-labelledby="notify-title">
+      <div class="notify-head">
+        <span class="bell" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <div>
+          <h2 id="notify-title">Notificações de vencimento</h2>
+          <p class="dim small" style="margin:.25rem 0 0">Avisa pelo próprio aplicativo quando uma conta a pagar
+          vence hoje ou está vencida — uma vez por dia para cada conta, sem repetir.</p>
+          <p class="small" style="margin:.5rem 0 0"><span class="notify-status" id="notify-status"></span>
+          <span class="dim" id="notify-summary"></span></p>
+          <p class="dim small" style="margin:.5rem 0 0">No iPhone, a notificação chega ao abrir o aplicativo
+          pelo atalho da Tela de Início (e enquanto ele estiver aberto): sem um servidor de push,
+          ele não consegue avisar com o aplicativo totalmente fechado.</p>
+        </div>
+      </div>
+      <div class="notify-actions">
+        <button type="button" class="btn-primary" id="notify-toggle">Ativar notificações</button>
+        <button type="button" class="btn" id="notify-test" hidden>Enviar notificação de teste</button>
+      </div>
+    </section>
 
     <section class="panel" aria-labelledby="form-title">
       <h2 id="form-title">Novo lançamento</h2>
@@ -554,6 +594,223 @@ function confirmModal(title, body, confirmLabel, onConfirm){
    script (blob:) é ignorado pelo Safari na hora de criar o atalho, e o
    iPhone acabava usando um ícone genérico/antigo. */
 
+/* ---------- Notificações de vencimento ----------
+   Página estática, sem servidor de push: a verificação roda ao abrir o
+   aplicativo, ao voltar para ele e a cada 15 minutos enquanto estiver
+   aberto. A notificação do sistema sai pelo service worker
+   (data:application/javascript;base64,LyogU2VydmljZSB3b3JrZXIgZG8gRmluYW7Dp2FzLgogICBFeGlzdGUgcGFyYSBvIGlPUyBhY2VpdGFyIG5vdGlmaWNhw6fDtWVzIGRvIHdlYiBhcHAgaW5zdGFsYWRvIG5hIFRlbGEKICAgZGUgSW7DrWNpbyAocmVnaXN0cmF0aW9uLnNob3dOb3RpZmljYXRpb24pIGUgcGFyYSBhYnJpciBvIGFwbGljYXRpdm8KICAgYW8gdG9jYXIgbnVtYSBub3RpZmljYcOnw6NvLiBTZW0gc2Vydmlkb3IgZGUgcHVzaCwgZWxlIG7Do28gcmVjZWJlCiAgIGF2aXNvcyBjb20gbyBhcGxpY2F0aXZvIGZlY2hhZG86IHF1ZW0gdmVyaWZpY2Egb3MgdmVuY2ltZW50b3Mgw6kgYQogICBwcsOzcHJpYSBww6FnaW5hLCBhbyBhYnJpciBlIGVucXVhbnRvIGVzdGl2ZXIgYWJlcnRhLiAqLwoidXNlIHN0cmljdCI7CgpzZWxmLmFkZEV2ZW50TGlzdGVuZXIoImluc3RhbGwiLCBmdW5jdGlvbiAoKSB7CiAgc2VsZi5za2lwV2FpdGluZygpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigiYWN0aXZhdGUiLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC53YWl0VW50aWwoc2VsZi5jbGllbnRzLmNsYWltKCkpOwp9KTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcigibm90aWZpY2F0aW9uY2xpY2siLCBmdW5jdGlvbiAoZXZlbnQpIHsKICBldmVudC5ub3RpZmljYXRpb24uY2xvc2UoKTsKICB2YXIgYXBwVXJsID0gbmV3IFVSTCgiLi4vIiwgc2VsZi5yZWdpc3RyYXRpb24uc2NvcGUpLmhyZWY7CiAgZXZlbnQud2FpdFVudGlsKAogICAgc2VsZi5jbGllbnRzCiAgICAgIC5tYXRjaEFsbCh7IHR5cGU6ICJ3aW5kb3ciLCBpbmNsdWRlVW5jb250cm9sbGVkOiB0cnVlIH0pCiAgICAgIC50aGVuKGZ1bmN0aW9uIChjbGllbnRzKSB7CiAgICAgICAgZm9yICh2YXIgaSA9IDA7IGkgPCBjbGllbnRzLmxlbmd0aDsgaSsrKSB7CiAgICAgICAgICBpZiAoImZvY3VzIiBpbiBjbGllbnRzW2ldKSByZXR1cm4gY2xpZW50c1tpXS5mb2N1cygpOwogICAgICAgIH0KICAgICAgICBpZiAoc2VsZi5jbGllbnRzLm9wZW5XaW5kb3cpIHJldHVybiBzZWxmLmNsaWVudHMub3BlbldpbmRvdyhhcHBVcmwpOwogICAgICB9KQogICk7Cn0pOwo=) — é o caminho que o iOS aceita num web app instalado
+   na Tela de Início — com reserva para a Notification API comum.
+   Cada conta só é notificada uma vez por dia neste aparelho. */
+var NOTIFY_KEY = "organizador-de-financas-link:notificacoes:v1";
+var notifyPrefs = { enabled:false, notifiedDate:"", notifiedIds:[] };
+var swRegistration = null;
+var notifyInFlight = false;
+try{
+  var savedNotify = JSON.parse(window.localStorage.getItem(NOTIFY_KEY)||"null");
+  if(savedNotify && typeof savedNotify==="object"){
+    notifyPrefs.enabled = savedNotify.enabled===true;
+    notifyPrefs.notifiedDate = String(savedNotify.notifiedDate||"");
+    notifyPrefs.notifiedIds = Array.isArray(savedNotify.notifiedIds) ?
+      savedNotify.notifiedIds.map(Number).filter(function(n){return isFinite(n);}) : [];
+  }
+}catch(e){}
+function saveNotifyPrefs(){
+  try{ window.localStorage.setItem(NOTIFY_KEY,JSON.stringify(notifyPrefs)); }catch(e){}
+}
+function notificationsSupported(){ return "Notification" in window; }
+function notifyPermission(){ return notificationsSupported() ? Notification.permission : "unsupported"; }
+function dueBills(){
+  return state.tx.filter(function(t){
+    return t.kind==="conta" && t.status==="pendente" && t.date<=today;
+  }).sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:a.id-b.id; });
+}
+function daysLate(iso){
+  var a=iso.split("-").map(Number), b=today.split("-").map(Number);
+  return Math.round((Date.UTC(b[0],b[1]-1,b[2])-Date.UTC(a[0],a[1]-1,a[2]))/86400000);
+}
+function dueWhenLabel(t){
+  var d=daysLate(t.date);
+  if(d<=0) return "vence hoje";
+  return d===1 ? "vencida há 1 dia" : "vencida há "+d+" dias";
+}
+function renderNotifications(){
+  var due=dueBills();
+  var alertBox=$("due-alert");
+  if(due.length){
+    var totalDue=due.reduce(function(a,t){return a+t.amountCents;},0);
+    alertBox.innerHTML="<h2>"+(due.length===1?"1 conta para pagar":due.length+" contas para pagar")+
+      " · "+fmt(totalDue)+"</h2>"+
+      '<p class="small" style="margin:.25rem 0 0">Vencendo hoje ou vencidas e ainda não marcadas como pagas.</p><ul>'+
+      due.map(function(t){
+        return "<li><span class='due-info'><b>"+esc(t.description)+"</b> · "+fmt(t.amountCents)+
+          "<span>"+dueWhenLabel(t)+" · "+dateLabel(t.date)+"</span></span>"+
+          '<button type="button" data-due-pay="'+t.id+'">Marcar pago</button></li>';
+      }).join("")+"</ul>";
+    alertBox.hidden=false;
+    alertBox.querySelectorAll("[data-due-pay]").forEach(function(b){
+      b.addEventListener("click",function(){
+        var t=state.tx.find(function(x){return x.id===Number(b.dataset.duePay);});
+        if(t){ t.status="concluido"; renderFinancas(); toast("Conta marcada como paga: "+t.description+"."); }
+      });
+    });
+  }else{
+    alertBox.hidden=true;
+    alertBox.innerHTML="";
+  }
+  var perm=notifyPermission();
+  var statusEl=$("notify-status"), summaryEl=$("notify-summary"),
+      toggleEl=$("notify-toggle"), testEl=$("notify-test");
+  if(perm==="unsupported"){
+    statusEl.textContent="Não disponível neste navegador.";
+    summaryEl.textContent=" No iPhone, abra pelo atalho da Tela de Início (iOS 16.4 ou mais novo) para ativar.";
+    toggleEl.textContent="Ativar notificações"; toggleEl.disabled=true; testEl.hidden=true;
+  }else if(perm==="denied"){
+    statusEl.textContent="Permissão negada neste aparelho.";
+    summaryEl.textContent=" Para liberar, abra os Ajustes do iPhone → Notificações → Finanças e permita os avisos; depois volte aqui.";
+    toggleEl.textContent="Ativar notificações"; toggleEl.disabled=false; testEl.hidden=true;
+  }else if(perm==="granted" && notifyPrefs.enabled){
+    statusEl.textContent="Ativadas neste aparelho.";
+    summaryEl.textContent=due.length ?
+      " Agora há "+due.length+" conta(s) vencendo hoje ou vencida(s)." :
+      " Nenhuma conta vencendo hoje ou vencida no momento.";
+    toggleEl.textContent="Pausar avisos neste aparelho"; toggleEl.disabled=false; testEl.hidden=false;
+  }else if(perm==="granted"){
+    statusEl.textContent="Pausadas neste aparelho.";
+    summaryEl.textContent=" Toque para voltar a receber os avisos de vencimento.";
+    toggleEl.textContent="Ativar notificações"; toggleEl.disabled=false; testEl.hidden=true;
+  }else{
+    statusEl.textContent="Ainda não ativadas.";
+    summaryEl.textContent=" Toque em ativar e permita as notificações quando o aparelho perguntar.";
+    toggleEl.textContent="Ativar notificações"; toggleEl.disabled=false; testEl.hidden=true;
+  }
+}
+function registerServiceWorker(){
+  if(!("serviceWorker" in navigator)) return Promise.resolve(null);
+  return navigator.serviceWorker.register("assets/sw.js").then(function(reg){
+    swRegistration=reg;
+    return reg;
+  }).catch(function(){ return null; });
+}
+function showSystemNotification(title,body,tag){
+  if(notifyPermission()!=="granted") return Promise.resolve(false);
+  /* Caminho relativo: a partir da página é "assets/…"; a partir do
+     service worker (que mora em assets/) é "../assets/…". */
+  var pageIcon="data:image/png;base64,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", swIcon="../icon-192.png";
+  function viaConstructor(){
+    try{
+      var n=new Notification(title,{ body:body, tag:tag, icon:pageIcon, badge:pageIcon, lang:"pt-BR" });
+      n.onclick=function(){ window.focus(); n.close(); };
+      return true;
+    }catch(e){ return false; }
+  }
+  if(swRegistration && swRegistration.showNotification){
+    return swRegistration.showNotification(title,{ body:body, tag:tag, icon:swIcon, badge:swIcon, lang:"pt-BR" })
+      .then(function(){ return true; })
+      .catch(function(){ return viaConstructor(); });
+  }
+  return Promise.resolve(viaConstructor());
+}
+function checkDueNotifications(){
+  if(!notifyPrefs.enabled || notifyPermission()!=="granted" || notifyInFlight) return;
+  if(notifyPrefs.notifiedDate!==today){
+    notifyPrefs.notifiedDate=today;
+    notifyPrefs.notifiedIds=[];
+    saveNotifyPrefs();
+  }
+  var fresh=dueBills().filter(function(t){ return notifyPrefs.notifiedIds.indexOf(t.id)<0; });
+  if(!fresh.length) return;
+  var title, lines=fresh.slice(0,4).map(function(t){
+    return t.description+" — "+fmt(t.amountCents)+" ("+dueWhenLabel(t)+")";
+  });
+  if(fresh.length>4) lines.push("e mais "+(fresh.length-4)+" conta(s)…");
+  if(fresh.length===1) title=daysLate(fresh[0].date)>0 ? "Conta vencida" : "Conta vencendo hoje";
+  else title=fresh.length+" contas para pagar";
+  notifyInFlight=true;
+  showSystemNotification(title,lines.join("\n"),"financas-vencimentos-"+today).then(function(ok){
+    notifyInFlight=false;
+    if(ok){
+      fresh.forEach(function(t){ notifyPrefs.notifiedIds.push(t.id); });
+      saveNotifyPrefs();
+    }
+  });
+}
+function refreshTodayAndCheck(){
+  var now=todayISO();
+  if(now!==today){
+    today=now;
+    renderFinancas();
+  }
+  checkDueNotifications();
+}
+$("notify-toggle").addEventListener("click",function(){
+  if(notifyPrefs.enabled && notifyPermission()==="granted"){
+    notifyPrefs.enabled=false;
+    saveNotifyPrefs();
+    renderNotifications();
+    toast("Avisos de vencimento pausados neste aparelho.");
+    return;
+  }
+  if(!notificationsSupported()){
+    toast("Este navegador não suporta notificações. No iPhone, use o atalho da Tela de Início.");
+    return;
+  }
+  if(notifyPermission()==="denied"){
+    toast("A permissão está negada. Libere em Ajustes → Notificações → Finanças e volte aqui.");
+    renderNotifications();
+    return;
+  }
+  /* O pedido de permissão precisa partir deste toque. */
+  Notification.requestPermission().then(function(result){
+    if(result!=="granted"){
+      renderNotifications();
+      toast("Permissão não concedida — os avisos continuam desativados.");
+      return;
+    }
+    notifyPrefs.enabled=true;
+    saveNotifyPrefs();
+    renderNotifications();
+    registerServiceWorker().then(function(){
+      var due=dueBills();
+      var fresh=due.filter(function(t){
+        return notifyPrefs.notifiedDate!==today || notifyPrefs.notifiedIds.indexOf(t.id)<0;
+      });
+      if(fresh.length){
+        checkDueNotifications();
+        toast("Notificações ativadas — já avisei das contas de hoje.");
+      }else{
+        showSystemNotification("Notificações ativadas",
+          "Vou avisar aqui quando uma conta a pagar vencer. No iPhone, o aviso chega ao abrir o aplicativo.",
+          "financas-ativadas");
+        toast("Notificações ativadas neste aparelho.");
+      }
+    });
+  }).catch(function(){
+    toast("Não consegui pedir a permissão neste aparelho.");
+  });
+});
+$("notify-test").addEventListener("click",function(){
+  registerServiceWorker().then(function(){
+    return showSystemNotification("Teste de notificação",
+      "É assim que o aviso de vencimento vai aparecer neste aparelho.",
+      "financas-teste-"+Date.now());
+  }).then(function(ok){
+    toast(ok?"Notificação de teste enviada.":"Não consegui enviar — confira a permissão nos Ajustes.");
+  });
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible") refreshTodayAndCheck();
+});
+window.addEventListener("focus",refreshTodayAndCheck);
+setInterval(refreshTodayAndCheck,15*60*1000);
+function initNotifications(){
+  renderNotifications();
+  /* Ao abrir: tenta pelo service worker e, se ele demorar ou não
+     existir neste navegador, pela Notification API comum. A marca de
+     "já avisei hoje" impede notificação repetida. */
+  registerServiceWorker().then(checkDueNotifications);
+  setTimeout(checkDueNotifications,1200);
+}
+
 /* ---------- Abas ---------- */
 ["financas","cofrinho","dividas"].forEach(function(t){
   $("tab-"+t).addEventListener("click",function(){
@@ -682,6 +939,7 @@ function filteredList(){
 
 function renderFinancas(){
   persistData();
+  renderNotifications();
   var list=monthList(), tot=totalsOf(list);
   $("month-label").textContent=monthLabel(state.month);
   $("month-status").textContent=list.length+" lançamento(s) em "+monthLabel(state.month).toLowerCase()+
@@ -1104,6 +1362,7 @@ renderKind();
 renderFinancas();
 renderGoals();
 renderDebts();
+initNotifications();
 </script>
 </body>
 </html>
