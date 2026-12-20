@@ -71,9 +71,34 @@ label{display:block;font-size:.875rem;font-weight:600;margin-bottom:.35rem}
 .gear-btn[aria-expanded="true"]{color:var(--accent-text);border-color:var(--accent);background:var(--tint)}
 .gear-btn[aria-expanded="true"] svg{transform:rotate(45deg)}
 .settings-menu{position:absolute;top:calc(100% + .5rem);right:0;z-index:40;width:min(22rem,calc(100vw - 1.5rem));
+  max-height:calc(100dvh - 7rem - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;
   background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border-strong);
   border-radius:var(--radius);padding:1rem;box-shadow:0 24px 60px rgba(0,0,0,.55);animation:rise .2s ease-out both}
 .settings-menu h2{margin-bottom:.75rem}
+/* Opção dentro do submenu da engrenagem (Relatórios): linha tocável que
+   abre a tela própria daquela parte do aplicativo. */
+.settings-divider{border-top:1px solid var(--border);margin:1rem 0}
+.settings-option{display:flex;align-items:center;gap:.8rem;width:100%;text-align:left;
+  border:1px solid var(--border);background:var(--inset);border-radius:14px;padding:.8rem .9rem;color:var(--text)}
+.settings-option:hover{border-color:var(--accent)}
+.settings-option .opt-icon{flex:none;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--tint);
+  border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;color:var(--accent-text)}
+.settings-option .opt-icon svg{width:1.35rem;height:1.35rem}
+.settings-option .opt-text{flex:1;min-width:0}
+.settings-option .opt-text b{display:block}
+.settings-option .opt-text span{display:block;color:var(--dim);font-size:.85rem;margin-top:.15rem;line-height:1.4}
+.settings-option .opt-chevron{color:var(--dim);font-size:1.3rem;flex:none}
+/* Tela de Relatórios: abre pela engrenagem e concentra resumo, gráficos,
+   calendário e exportar/importar, fora da tela principal. */
+body.report-open{overflow:hidden}
+.report-back{position:fixed;inset:0;z-index:45;overflow-y:auto;overscroll-behavior:contain;
+  background:radial-gradient(130% 55% at 50% -5%,#1d1d23 0%,rgba(29,29,35,0) 60%),var(--bg);
+  animation:rise .25s ease-out both}
+.report-sheet{max-width:72rem;margin:0 auto;
+  padding:calc(1rem + env(safe-area-inset-top,0px)) .75rem calc(2.5rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:640px){.report-sheet{padding-left:1.25rem;padding-right:1.25rem}}
+.report-head{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem}
+.report-head h2{font-size:1.35rem;margin:0;flex:1}
 /* Ao rolar até um título, para abaixo da barra fixa (e da Ilha Dinâmica). */
 h1,h2{scroll-margin-top:calc(5.5rem + env(safe-area-inset-top,0px))}
 .panel{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1rem}
@@ -178,7 +203,7 @@ h3{margin:0}
 .modal .row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .rise{animation:rise .35s ease-out both}
-@media(prefers-reduced-motion:reduce){.rise,.modal.notify-pop,.settings-menu{animation:none}.gear-btn svg{transition:none}button{transition:none}button:active{transform:none}html{scroll-behavior:auto}.bar-fill,.progress>div{transition:none}}
+@media(prefers-reduced-motion:reduce){.rise,.modal.notify-pop,.settings-menu,.report-back{animation:none}.gear-btn svg{transition:none}button{transition:none}button:active{transform:none}html{scroll-behavior:auto}.bar-fill,.progress>div{transition:none}}
 .due-alert{border:1px solid var(--accent);background:var(--tint);color:var(--tint-text);
   border-radius:var(--radius);padding:1rem;margin-bottom:1rem}
 .due-alert h2{color:#fff}
@@ -247,6 +272,13 @@ h3{margin:0}
           <button type="button" class="btn-primary" id="notify-toggle">Ativar notificações</button>
           <button type="button" class="btn" id="notify-test" hidden>Enviar notificação de teste</button>
         </div>
+        <div class="settings-divider"></div>
+        <button type="button" class="settings-option" id="report-open" aria-haspopup="dialog" aria-controls="report-view">
+          <span class="opt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+          <span class="opt-text"><b>Relatórios</b>
+            <span>Resumo do mês, gráficos por categoria, calendário, baixar CSV e backup (exportar/importar JSON).</span></span>
+          <span class="opt-chevron" aria-hidden="true">›</span>
+        </button>
       </section>
     </div>
   </div>
@@ -344,33 +376,6 @@ h3{margin:0}
       <div id="tx-list"></div>
     </section>
 
-    <section class="panel" aria-labelledby="charts-title">
-      <h2 id="charts-title">Gráficos por categoria</h2>
-      <p class="dim small" style="margin:0 0 .8rem">Toque numa categoria para filtrar a lista acima.</p>
-      <div id="charts"></div>
-    </section>
-
-    <div class="grid2">
-      <section class="panel" aria-labelledby="cal-title">
-        <h2 id="cal-title">Calendário do mês</h2>
-        <p class="dim small" style="margin:0 0 .8rem">Toque num dia para ver só os lançamentos dele.</p>
-        <div class="cal" id="calendar"></div>
-      </section>
-      <section class="panel" aria-labelledby="summary-title">
-        <h2 id="summary-title">Resumo e relatório</h2>
-        <div id="summary" class="small" style="line-height:1.9"></div>
-        <div class="form-actions">
-          <button type="button" class="btn" id="copy-summary">Copiar resumo</button>
-          <button type="button" class="btn" id="download-csv">Baixar relatório (CSV)</button>
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn" id="export-json">Exportar JSON</button>
-          <button type="button" class="btn" id="import-json">Importar JSON</button>
-          <input type="file" id="import-file" accept="application/json,.json" hidden />
-        </div>
-        <p class="dim small">Seus dados já ficam salvos neste aparelho. Exporte um JSON de vez em quando como backup; importar substitui os dados atuais pelos do arquivo.</p>
-      </section>
-    </div>
   </section>
 
   <!-- ================= COFRINHO ================= -->
@@ -426,6 +431,52 @@ h3{margin:0}
   </section>
 
 </main>
+
+<!-- ================= RELATÓRIOS (pela engrenagem) =================
+     Tudo que engloba o relatório mora aqui: resumo do mês, gráficos por
+     categoria, calendário, copiar/baixar relatório e backup em JSON. -->
+<div class="report-back" id="report-view" role="dialog" aria-modal="true" aria-labelledby="report-title" hidden>
+  <div class="report-sheet">
+    <div class="report-head">
+      <button type="button" class="btn" id="report-close">‹ Voltar</button>
+      <h2 id="report-title">Relatórios</h2>
+      <div class="monthnav">
+        <button type="button" class="btn" id="report-month-prev" aria-label="Mês anterior do relatório">‹ Anterior</button>
+        <span class="mlabel" id="report-month-label"></span>
+        <button type="button" class="btn" id="report-month-next" aria-label="Próximo mês do relatório">Próximo ›</button>
+        <button type="button" class="btn" id="report-month-today" aria-label="Mês atual do relatório">Hoje</button>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <section class="panel" aria-labelledby="summary-title">
+        <h2 id="summary-title">Resumo do mês</h2>
+        <div id="summary" class="small" style="line-height:1.9"></div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="copy-summary">Copiar resumo</button>
+          <button type="button" class="btn" id="download-csv">Baixar relatório (CSV)</button>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="export-json">Exportar JSON</button>
+          <button type="button" class="btn" id="import-json">Importar JSON</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden />
+        </div>
+        <p class="dim small">Seus dados já ficam salvos neste aparelho. Exporte um JSON de vez em quando como backup; importar substitui os dados atuais pelos do arquivo.</p>
+      </section>
+      <section class="panel" aria-labelledby="cal-title">
+        <h2 id="cal-title">Calendário do mês</h2>
+        <p class="dim small" style="margin:0 0 .8rem">Toque num dia para ver só os lançamentos dele.</p>
+        <div class="cal" id="calendar"></div>
+      </section>
+    </div>
+
+    <section class="panel" aria-labelledby="charts-title">
+      <h2 id="charts-title">Gráficos por categoria</h2>
+      <p class="dim small" style="margin:0 0 .8rem">Toque numa categoria para ver só ela na lista de lançamentos.</p>
+      <div id="charts"></div>
+    </section>
+  </div>
+</div>
 
 <div id="modal-root"></div>
 <div id="toast-root" aria-live="polite"></div>
@@ -802,7 +853,8 @@ function enableNotifications(){
   });
 }
 /* Submenu da engrenagem: abre/fecha no toque, fecha ao tocar fora,
-   ao apertar Esc ou ao trocar de aba. */
+   ao apertar Esc ou ao trocar de aba. Dentro dele ficam as notificações
+   e a opção Relatórios, que abre a tela própria dos relatórios. */
 function setSettingsMenu(open){
   $("settings-menu").hidden=!open;
   $("settings-toggle").setAttribute("aria-expanded",open?"true":"false");
@@ -813,8 +865,26 @@ $("settings-toggle").addEventListener("click",function(){
 document.addEventListener("click",function(e){
   if(!$("settings-menu").hidden && !$("settings-wrap").contains(e.target)) setSettingsMenu(false);
 });
+function openReport(){
+  setSettingsMenu(false);
+  renderFinancas();
+  $("report-view").hidden=false;
+  document.body.classList.add("report-open");
+  $("report-view").scrollTop=0;
+  $("report-close").focus();
+}
+function closeReport(returnFocus){
+  if($("report-view").hidden) return;
+  $("report-view").hidden=true;
+  document.body.classList.remove("report-open");
+  if(returnFocus!==false) $("settings-toggle").focus();
+}
+$("report-open").addEventListener("click",openReport);
+$("report-close").addEventListener("click",function(){ closeReport(); });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape" && !$("settings-menu").hidden){
+  if(e.key!=="Escape") return;
+  if(!$("report-view").hidden){ closeReport(); return; }
+  if(!$("settings-menu").hidden){
     setSettingsMenu(false);
     $("settings-toggle").focus();
   }
@@ -896,18 +966,28 @@ function initNotifications(){
 }
 
 /* ---------- Abas ---------- */
+function activateTab(t){
+  setSettingsMenu(false);
+  state.tab=t;
+  ["financas","cofrinho","dividas"].forEach(function(x){
+    $("tab-"+x).setAttribute("aria-selected", x===t ? "true":"false");
+    $("panel-"+x).hidden = x!==t;
+    if(x===t){ $("panel-"+x).classList.remove("rise"); void $("panel-"+x).offsetWidth; $("panel-"+x).classList.add("rise"); }
+  });
+}
 ["financas","cofrinho","dividas"].forEach(function(t){
   $("tab-"+t).addEventListener("click",function(){
-    setSettingsMenu(false);
-    state.tab=t;
-    ["financas","cofrinho","dividas"].forEach(function(x){
-      $("tab-"+x).setAttribute("aria-selected", x===t ? "true":"false");
-      $("panel-"+x).hidden = x!==t;
-      if(x===t){ $("panel-"+x).classList.remove("rise"); void $("panel-"+x).offsetWidth; $("panel-"+x).classList.add("rise"); }
-    });
+    activateTab(t);
     window.scrollTo({top:0,behavior:"smooth"});
   });
 });
+/* Dos relatórios (categoria do gráfico ou dia do calendário) volta para
+   a lista de lançamentos já filtrada, na aba Finanças. */
+function goToTxList(){
+  closeReport(false);
+  if(state.tab!=="financas") activateTab("financas");
+  $("list-title").scrollIntoView({behavior:"smooth",block:"start"});
+}
 
 /* ---------- Finanças: formulário guiado ---------- */
 var paySel = $("f-pay");
@@ -1030,6 +1110,7 @@ function renderFinancas(){
   $("month-status").textContent=list.length+" lançamento(s) em "+monthLabel(state.month).toLowerCase()+
     " · "+tot.pendentes+" pendente(s)"+(tot.vencidas?" · "+tot.vencidas+" vencida(s)":"");
   $("list-title").textContent="Lançamentos de "+monthLabel(state.month).toLowerCase();
+  $("report-month-label").textContent=monthLabel(state.month);
   $("charts-title").textContent="Gráficos por categoria · "+monthLabel(state.month);
   $("cal-title").textContent="Calendário de "+monthLabel(state.month).toLowerCase();
 
@@ -1133,7 +1214,7 @@ function renderFinancas(){
     b.addEventListener("click",function(){
       state.catFilter = state.catFilter===b.dataset.chartCat ? null : b.dataset.chartCat;
       renderFinancas();
-      $("list-title").scrollIntoView({behavior:"smooth",block:"start"});
+      if(state.catFilter) goToTxList();
     });
   });
 
@@ -1153,7 +1234,7 @@ function renderFinancas(){
     b.addEventListener("click",function(){
       state.dayFilter = state.dayFilter===b.dataset.day ? null : b.dataset.day;
       renderFinancas();
-      if(state.dayFilter) $("list-title").scrollIntoView({behavior:"smooth",block:"start"});
+      if(state.dayFilter) goToTxList();
     });
   });
 
@@ -1169,6 +1250,10 @@ function renderFinancas(){
 $("month-prev").addEventListener("click",function(){ state.month=shiftMonth(state.month,-1); state.dayFilter=null; renderFinancas(); });
 $("month-next").addEventListener("click",function(){ state.month=shiftMonth(state.month,1); state.dayFilter=null; renderFinancas(); });
 $("month-today").addEventListener("click",function(){ state.month=monthOf(today); state.dayFilter=null; renderFinancas(); });
+/* Mesma navegação de mês dentro da tela de Relatórios. */
+$("report-month-prev").addEventListener("click",function(){ state.month=shiftMonth(state.month,-1); state.dayFilter=null; renderFinancas(); });
+$("report-month-next").addEventListener("click",function(){ state.month=shiftMonth(state.month,1); state.dayFilter=null; renderFinancas(); });
+$("report-month-today").addEventListener("click",function(){ state.month=monthOf(today); state.dayFilter=null; renderFinancas(); });
 $("search").addEventListener("input",function(){ state.search=$("search").value; renderFinancas(); });
 $("clear-filters").addEventListener("click",function(){
   state.filter="todas"; state.catFilter=null; state.dayFilter=null; state.search=""; $("search").value=""; renderFinancas();
