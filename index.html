@@ -511,7 +511,10 @@ function $(id){ return document.getElementById(id); }
 
 var nextId = 1;
 var state = {
-  tab:"financas", month:monthOf(todayISO()), filter:"todas", catFilter:null, dayFilter:null, search:"",
+  /* Ao abrir, o aplicativo já cai no mês seguinte ao atual (ex.: em
+     dezembro abre em janeiro do ano seguinte), para planejar os
+     vencimentos que vêm. O botão "Hoje" continua levando ao mês atual. */
+  tab:"financas", month:shiftMonth(monthOf(todayISO()),1), filter:"todas", catFilter:null, dayFilter:null, search:"",
   tx:[], goals:[], debts:[],
   kind:"conta", category:"Contas da casa", status:"pendente", editingTxId:null,
   openGoal:null, openDebt:null
