@@ -157,6 +157,7 @@ h3{margin:0}
 .form-error{color:var(--tint-text);background:var(--tint);border:1px solid var(--accent);border-radius:12px;padding:.7rem 1rem;margin-top:1rem;font-size:.9rem}
 [hidden]{display:none!important}
 .tx{border:1px solid var(--border);background:var(--inset);border-radius:var(--radius);padding:.85rem 1rem;margin-bottom:.6rem}
+.tx.paid{border:2px solid #22c55e;box-shadow:0 0 0 1px rgba(34,197,94,.35),0 0 14px rgba(34,197,94,.18)}
 .tx-top{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start}
 .tx-desc{font-weight:700;overflow-wrap:anywhere}
 .tx-meta{color:var(--dim);font-size:.85rem;margin-top:.2rem;display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:center}
@@ -1158,7 +1159,7 @@ function renderFinancas(){
       var sign=t.kind==="receita"?"+ ":"− ";
       var toggleLabel=t.status==="concluido" ? (t.kind==="receita"?"Desmarcar recebido":"Desmarcar pago")
                                              : (t.kind==="receita"?"Marcar recebido":"Marcar pago");
-      return '<article class="tx"><div class="tx-top"><div style="min-width:0">'+
+      return '<article class="tx'+(t.status==="concluido"?" paid":"")+'"><div class="tx-top"><div style="min-width:0">'+
         '<div class="tx-desc">'+esc(t.description)+"</div>"+
         '<div class="tx-meta"><span class="catdot">'+esc(t.category)+"</span><span>"+KIND_LABEL[t.kind]+"</span><span>"+dateLabel(t.date)+"</span>"+
         (t.paymentMethod?"<span>"+esc(t.paymentMethod)+"</span>":"")+statusBadge(t)+"</div>"+
